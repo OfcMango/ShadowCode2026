@@ -276,24 +276,18 @@ function renderBasket() {
   basketItems.replaceChildren(...rows);
 }
 
-async function loadResources() {
+function loadResources() {
   resourceStatus.textContent = "Loading the resource catalog…";
   resourceStatus.className = "form-status";
   try {
-    const response = await fetch(new URL("resources.json", window.location.href));
-    if (!response.ok) {
-      throw new Error(`The resource catalog could not be loaded (HTTP ${response.status}).`);
-    }
-    resources = validateResources(await response.json());
+    resources = validateResources(window.petHouseResources);
     renderResourceFilters();
     renderResources();
     renderBasket();
-    resourceStatus.textContent = `${resources.length} products loaded.`;
+    resourceStatus.textContent = `${resources.length} products loaded from resources.js.`;
     resourceStatus.classList.add("is-success");
   } catch (error) {
-    resourceStatus.textContent = window.location.protocol === "file:"
-      ? "The catalog needs an HTTP server. Run python server.py, then open http://127.0.0.1:8000/."
-      : error.message || "The resource catalog could not be loaded.";
+    resourceStatus.textContent = error.message || "The resource catalog could not be loaded.";
     resourceStatus.classList.add("is-error");
   }
 }
