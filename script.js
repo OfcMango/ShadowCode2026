@@ -190,6 +190,9 @@ function renderRoute() {
   }
   document.querySelector("#primary-navigation").classList.remove("is-open");
   document.querySelector(".menu-toggle").setAttribute("aria-expanded", "false");
+  if (selectedPage === "memory-book") {
+    loadMemories();
+  }
 }
 
 function openEnlargedImage(button) {
@@ -276,6 +279,12 @@ document.querySelector("#volunteer-form").addEventListener("submit", (event) => 
 });
 
 const memoryForm = document.querySelector("#memory-form");
+const memoryApiOrigin = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  && window.location.port !== "8000"
+  ? "http://127.0.0.1:8000"
+  : window.location.origin;
+const memoryApiUrl = new URL("/api/memories", memoryApiOrigin).href;
+memoryForm.action = memoryApiUrl;
 const memoryPetSelect = document.querySelector("#memory-pet");
 const memoryPhotoSelect = document.querySelector("#memory-photo");
 const memoryPhotoPreview = document.querySelector("#memory-photo-preview");
@@ -383,7 +392,7 @@ async function loadMemories() {
   memoryLoadStatus.textContent = "Loading your memory book…";
   memoryLoadStatus.className = "form-status";
   try {
-    const response = await fetch("/api/memories");
+    const response = await fetch(memoryApiUrl);
     const result = await readMemoryApiResponse(response, "The memory book could not be loaded.");
     if (!Array.isArray(result.memories)) {
       throw new Error("The server returned an invalid memory book.");
@@ -430,6 +439,5 @@ memoryForm.addEventListener("submit", async (event) => {
 
 renderPetCards();
 renderRoute();
-loadMemories();
 window.addEventListener("hashchange", renderRoute);
 window.addEventListener("popstate", renderRoute);

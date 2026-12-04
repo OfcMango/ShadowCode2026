@@ -44,6 +44,10 @@ VOLUNTEER_INTERESTS = {
     "transport",
     "other",
 }
+LOCAL_FRONTEND_ORIGINS = {
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+}
 
 
 class SubmissionError(Exception):
@@ -62,6 +66,10 @@ class PetHouseHandler(SimpleHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        origin = self.headers.get("Origin")
+        if origin in LOCAL_FRONTEND_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
         self.end_headers()
         self.wfile.write(body)
 
