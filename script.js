@@ -279,12 +279,16 @@ document.querySelector("#volunteer-form").addEventListener("submit", (event) => 
 });
 
 const memoryForm = document.querySelector("#memory-form");
-const memoryApiOrigin = ["localhost", "127.0.0.1"].includes(window.location.hostname)
-  && window.location.port !== "8000"
-  ? "http://127.0.0.1:8000"
-  : window.location.origin;
-const memoryApiUrl = new URL("/api/memories", memoryApiOrigin).href;
-memoryForm.action = memoryApiUrl;
+const isLocalPetHouseHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+const memoryApiUrl = isLocalPetHouseHost
+  ? new URL("/api/memories", window.location.port === "8000"
+    ? window.location.origin
+    : "http://127.0.0.1:8000").href
+  : null;
+const memoryStorageKey = "pethouse.memoryBook.v1";
+if (memoryApiUrl) {
+  memoryForm.action = memoryApiUrl;
+}
 const memoryPetSelect = document.querySelector("#memory-pet");
 const memoryPhotoSelect = document.querySelector("#memory-photo");
 const memoryPhotoPreview = document.querySelector("#memory-photo-preview");
@@ -301,13 +305,50 @@ memoryAdoptionDate.max = `${localToday.getFullYear()}-${String(localToday.getMon
 async function readMemoryApiResponse(response, fallbackMessage) {
   const contentType = response.headers.get("content-type") || "";
   if (!contentType.toLowerCase().includes("application/json")) {
-    throw new Error("The Memory Book needs PetHouse's Python server. Run `py -3 server.py` in the PetAdoption folder, then open http://127.0.0.1:8000.");
+    throw new Error("PetHouse returned an unexpected response while accessing the Memory Book.");
   }
   const result = await response.json();
   if (!response.ok) {
     throw new Error(result.error || fallbackMessage);
   }
   return result;
+}
+
+function readLocalMemories() {
+  const savedMemories = localStorage.getItem(memoryStorageKey);
+  if (savedMemories === null) {
+    return [];
+  }
+  const memories = JSON.parse(savedMemories);
+  if (!Array.isArray(memories) || memories.some((memory) =>
+    !memory || typeof memory !== "object"
+    || typeof memory.id !== "string"
+    || typeof memory.petName !== "string"
+    || typeof memory.adoptionDate !== "string"
+    || typeof memory.title !== "string"
+    || typeof memory.moment !== "string"
+    || typeof memory.photo !== "string"
+  )) {
+    throw new Error("The locally saved Memory Book contains invalid data.");
+  }
+  return memories;
+}
+
+function saveLocalMemory(memory) {
+  const memories = readLocalMemories();
+  memories.unshift(memory);
+  localStorage.setItem(memoryStorageKey, JSON.stringify(memories));
+}
+
+function renderMemories(memories) {
+  memoryGrid.replaceChildren(...memories.map(createMemoryCard));
+  memoryEmptyState.hidden = memories.length > 0;
+  memoryLoadStatus.textContent = "";
+}
+
+function isMemoryApiUnavailable(response) {
+  return response.status === 404
+    || !(response.headers.get("content-type") || "").toLowerCase().includes("application/json");
 }
 
 function updateMemoryPhotoPreview() {
@@ -392,14 +433,30 @@ async function loadMemories() {
   memoryLoadStatus.textContent = "Loading your memory book…";
   memoryLoadStatus.className = "form-status";
   try {
-    const response = await fetch(memoryApiUrl);
+    if (!memoryApiUrl) {
+      renderMemories(readLocalMemories());
+      return;
+    }
+
+    let response;
+    try {
+      response = await fetch(memoryApiUrl);
+    } catch (error) {
+      if (!(error instanceof TypeError)) {
+        throw error;
+      }
+      renderMemories(readLocalMemories());
+      return;
+    }
+    if (isMemoryApiUnavailable(response)) {
+      renderMemories(readLocalMemories());
+      return;
+    }
     const result = await readMemoryApiResponse(response, "The memory book could not be loaded.");
     if (!Array.isArray(result.memories)) {
       throw new Error("The server returned an invalid memory book.");
     }
-    memoryGrid.replaceChildren(...result.memories.map(createMemoryCard));
-    memoryEmptyState.hidden = result.memories.length > 0;
-    memoryLoadStatus.textContent = "";
+    renderMemories(result.memories);
   } catch (error) {
     memoryLoadStatus.textContent = error.message || "Could not connect to PetHouse. Please try again.";
     memoryLoadStatus.classList.add("is-error");
@@ -418,12 +475,37 @@ memoryForm.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
 
   try {
-    const response = await fetch(memoryForm.action, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-      body: new URLSearchParams(new FormData(memoryForm))
-    });
-    await readMemoryApiResponse(response, "Your memory could not be saved.");
+    const formValues = new FormData(memoryForm);
+    const memory = {
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      petName: formValues.get("petName"),
+      adoptionDate: formValues.get("adoptionDate"),
+      title: formValues.get("title") || "A favorite moment",
+      moment: formValues.get("moment"),
+      photo: `images/${formValues.get("photo")}`
+    };
+    if (memoryApiUrl) {
+      let response;
+      try {
+        response = await fetch(memoryApiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: new URLSearchParams(formValues)
+        });
+      } catch (error) {
+        if (!(error instanceof TypeError)) {
+          throw error;
+        }
+        saveLocalMemory(memory);
+      }
+      if (response && isMemoryApiUnavailable(response)) {
+        saveLocalMemory(memory);
+      } else if (response) {
+        await readMemoryApiResponse(response, "Your memory could not be saved.");
+      }
+    } else {
+      saveLocalMemory(memory);
+    }
     memoryForm.reset();
     updateMemoryPhotoOptions();
     memoryFormStatus.textContent = "Your memory has been added to the scrapbook.";
