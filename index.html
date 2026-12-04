@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf2">
+  <meta name="description" content="Meet the animals at PetHouse and find a new friend to welcome home.">
+  <title>PetHouse | Adopt, Care, Love</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="PetHouse home">
+      <span class="brand-mark" aria-hidden="true">♥</span>
+      <span>PetHouse<small>Adopt · Care · Love</small></span>
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+      <span class="visually-hidden">Toggle navigation</span>
+      <span aria-hidden="true">☰</span>
+    </button>
+    <nav id="primary-navigation" class="primary-navigation" aria-label="Main navigation">
+      <a href="#home" data-page-link="home">Home</a>
+      <a href="#adopt" data-page-link="adopt">Adopt</a>
+      <a href="#memory-book" data-page-link="memory-book">Memory Book</a>
+      <a href="#donate" data-page-link="donate">Donate</a>
+      <a href="#contact" data-page-link="contact">Contact</a>
+      <a href="#emergency" data-page-link="emergency">Emergency Guide</a>
+      <a href="#about" data-page-link="about">About</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section id="home" class="page-section home-page" aria-labelledby="home-title">
+      <div class="hero hero-home">
+        <div class="hero-content">
+          <p class="eyebrow">A little love changes everything</p>
+          <h1 id="home-title">A new best friend is waiting for you.</h1>
+          <p>Meet the animals looking for a safe, caring place to call home. Your next chapter together starts here.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#adopt">Meet the pets <span aria-hidden="true">→</span></a>
+            <a class="button button-light" href="#about">Our story</a>
+          </div>
+          <div class="hero-note"><span aria-hidden="true">🐾</span> Every adoption begins with getting to know each other.</div>
+        </div>
+      </div>
+
+      <div class="home-values content-wrap" aria-label="Our values">
+        <article><span aria-hidden="true">♡</span><h3>Kindness first</h3><p>Every animal deserves patience and compassion.</p></article>
+        <article><span aria-hidden="true">⌂</span><h3>Thoughtful matches</h3><p>Take the time to find the right companion for your home.</p></article>
+        <article><span aria-hidden="true">✦</span><h3>Care that continues</h3><p>Adoption is the beginning of a lifelong commitment.</p></article>
+      </div>
+    </section>
+
+    <section id="about" class="page-section" aria-labelledby="about-title" hidden>
+      <div class="page-banner banner-about">
+        <div class="banner-inner">
+          <p class="eyebrow">Get to know us</p>
+          <h1 id="about-title">About PetHouse</h1>
+          <p>We believe every animal deserves kindness, care, and the chance to find a loving home.</p>
+        </div>
+      </div>
+      <div class="content-wrap about-page-layout">
+        <div class="about-copy">
+          <p class="eyebrow">Our mission</p>
+          <h2>A home for every heart</h2>
+          <p>PetHouse is a community built around helping animals find caring families. We want every adoption to be thoughtful, every animal to be treated with compassion, and every new beginning to last.</p>
+          <a class="button button-primary" href="#adopt">Meet the pets <span aria-hidden="true">→</span></a>
+        </div>
+        <button class="about-image image-trigger" type="button" data-enlarge
+          data-src="About.jpeg" data-caption="PetHouse — Adopt, Care, Love" aria-label="Enlarge the PetHouse about image">
+          <img src="About.jpeg" alt="PetHouse introduction, mission, vision, why adoption matters, and responsible pet ownership">
+          <span class="image-hint">View image <span aria-hidden="true">↗</span></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="adopt" class="page-section" aria-labelledby="adopt-title" hidden>
+      <div class="page-banner banner-adopt">
+        <div class="banner-inner">
+          <p class="eyebrow">Meet your new companion</p>
+          <h1 id="adopt-title">Pets looking for a home</h1>
+          <p>Browse their photos, learn a little about each one, and choose a profile to see more.</p>
+        </div>
+      </div>
+      <div class="content-wrap section-space">
+        <div class="section-heading">
+          <div><p class="eyebrow">Six lovely faces</p><h2>Find your kind of wonderful</h2></div>
+          <p class="section-aside">Select a profile to see all three photos and adoption details.</p>
+        </div>
+        <div class="pet-filters">
+          <label class="search-label" for="pet-search">Search pets
+            <input id="pet-search" type="search" placeholder="Try “cat” or “Luna”" autocomplete="off">
+          </label>
+          <label class="filter-label" for="species-filter">Filter by
+            <select id="species-filter">
+              <option value="all">All animals</option>
+              <option value="cat">Cats</option>
+              <option value="bird">Birds</option>
+              <option value="guinea pig">Guinea pigs</option>
+              <option value="rabbit">Rabbits</option>
+              <option value="hamster">Hamsters</option>
+            </select>
+          </label>
+          <p id="pet-count" class="results-count" aria-live="polite"></p>
+        </div>
+        <div id="pet-grid" class="pet-grid"></div>
+        <p id="no-pets" class="empty-state" hidden>No pets match that search. Try another name or animal type.</p>
+      </div>
+    </section>
+
+    <section id="pet-detail" class="page-section" aria-live="polite" hidden></section>
+
+    <section id="memory-book" class="page-section" aria-labelledby="memory-book-title" hidden>
+      <div class="page-banner banner-memory">
+        <div class="banner-inner">
+          <p class="eyebrow">Little paws, lasting memories</p>
+          <h1 id="memory-book-title">Pet Memory Book</h1>
+          <p>Save the day your pet came home and the moments you never want to forget.</p>
+        </div>
+      </div>
+      <div class="content-wrap section-space memory-book-layout">
+        <aside class="memory-form-card">
+          <p class="eyebrow">Add a scrapbook page</p>
+          <h2>Save a memory</h2>
+          <p class="memory-form-intro">Choose one of the pet photos already in the gallery, then add an adoption date and a favorite moment.</p>
+          <form id="memory-form" action="/api/memories" method="post">
+            <label for="memory-pet">Pet
+              <select id="memory-pet" name="petName" required>
+                <option value="">Choose a pet</option>
+                <option value="Browny">Browny</option>
+                <option value="Jas">Jas</option>
+                <option value="Luna">Luna</option>
+                <option value="Milo">Milo</option>
+                <option value="Snowy">Snowy</option>
+                <option value="Sunny">Sunny</option>
+              </select>
+            </label>
+            <label for="memory-adoption-date">Adoption date
+              <input id="memory-adoption-date" name="adoptionDate" type="date" required>
+            </label>
+            <label for="memory-title">Memory title (optional)
+              <input id="memory-title" name="title" maxlength="100" placeholder="A favorite moment">
+            </label>
+            <label for="memory-photo">Pet photo
+              <select id="memory-photo" name="photo" required disabled>
+                <option value="">Choose a pet first</option>
+              </select>
+            </label>
+            <div id="memory-photo-preview" class="memory-photo-preview" hidden>
+              <button id="memory-preview-button" class="image-trigger" type="button" data-enlarge aria-label="Enlarge selected pet photo">
+                <img id="memory-preview-image" alt="">
+                <span class="image-hint">Preview photo <span aria-hidden="true">↗</span></span>
+              </button>
+            </div>
+            <label for="memory-moment">Your memorable moment
+              <textarea id="memory-moment" name="moment" rows="4" maxlength="2000" placeholder="Tell the story you want to remember..." required></textarea>
+            </label>
+            <button class="button button-primary button-full" type="submit">Add to my memory book <span aria-hidden="true">→</span></button>
+            <p id="memory-form-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </aside>
+        <div class="memory-book-content">
+          <div class="section-heading">
+            <div><p class="eyebrow">Your scrapbook</p><h2>Moments worth keeping</h2></div>
+            <p class="section-aside">Your entries are saved locally on this computer.</p>
+          </div>
+          <p id="memory-load-status" class="form-status" role="status" aria-live="polite"></p>
+          <div id="memory-grid" class="memory-grid"></div>
+          <p id="memory-empty" class="empty-state" hidden>Your memory book is ready for its first story. Add a photo, adoption date, and a moment to get started.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="donate" class="page-section" aria-labelledby="donate-title" hidden>
+      <div class="page-banner banner-donate">
+        <div class="banner-inner">
+          <p class="eyebrow">Small acts make a big difference</p>
+          <h1 id="donate-title">Help us care for them</h1>
+          <p>Your support helps provide food, supplies, and care for animals as they wait for a home.</p>
+        </div>
+      </div>
+      <div class="content-wrap section-space donation-layout">
+        <section class="donation-card" aria-labelledby="donation-form-title">
+          <p class="eyebrow">Make a contribution</p>
+          <h2 id="donation-form-title">Donate to PetHouse</h2>
+          <p>Use the form to record a donation locally. Payment processing is not connected.</p>
+          <form id="donation-form" action="/api/donations" method="post">
+            <label for="donor-name">Your name</label>
+            <input id="donor-name" name="donorName" autocomplete="name" maxlength="100" required>
+            <label for="donor-email">Email address</label>
+            <input id="donor-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            <label for="donation-amount">Donation amount</label>
+            <div class="amount-input"><span aria-hidden="true">₹</span><input id="donation-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="500.00" required></div>
+            <label for="donation-message">A note (optional)</label>
+            <textarea id="donation-message" name="message" rows="3" maxlength="1000" placeholder="Leave a kind message"></textarea>
+            <button class="button button-primary button-full" type="submit">Record my donation <span aria-hidden="true">→</span></button>
+            <p id="donation-status" class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <aside class="giving-card" aria-label="Donation details">
+          <div class="qr-placeholder">
+            <img src="Donate_QR.png" alt="Demo-only QR code. It does not initiate a payment.">
+          </div>
+          <p class="eyebrow">Give another way</p>
+          <h2>Scan or call</h2>
+          <a class="giving-number" href="tel:+919944626284">+91 99446 26284</a>
+          <p class="small-note">The QR is a demo and does not accept payments.</p>
+          <blockquote>“The smallest act of kindness is worth more than the grandest intention.”</blockquote>
+        </aside>
+      </div>
+    </section>
+
+    <section id="contact" class="page-section" aria-labelledby="contact-title" hidden>
+      <div class="page-banner banner-contact">
+        <div class="banner-inner">
+          <p class="eyebrow">We would love to hear from you</p>
+          <h1 id="contact-title">Let’s talk about pets</h1>
+          <p>Questions about adoption, volunteering, or supporting our animals? Get in touch.</p>
+        </div>
+      </div>
+      <div class="content-wrap section-space">
+        <div class="section-heading"><div><p class="eyebrow">Reach our team</p><h2>We’re here to help</h2></div></div>
+        <div class="contact-grid">
+          <article class="contact-card">
+            <span class="contact-icon" aria-hidden="true">☎</span><h3>Call us</h3>
+            <p class="contact-number">+91 00000 00000</p>
+            <p class="contact-number">+91 00000 00001</p>
+          </article>
+          <article class="contact-card">
+            <span class="contact-icon" aria-hidden="true">✉</span><h3>Email us</h3>
+            <a href="mailto:petsadaptation101@gmail.com">petsadaptation101@gmail.com</a>
+          </article>
+          <article class="contact-card contact-card-note">
+            <span class="contact-icon" aria-hidden="true">♡</span><h3>Planning a visit?</h3>
+            <p>Contact us first so we can help arrange a time to meet the animals.</p>
+            <a class="text-link" href="#adopt">Browse available pets <span aria-hidden="true">→</span></a>
+          </article>
+        </div>
+        <section class="volunteer-corner" aria-labelledby="volunteer-title">
+          <div class="volunteer-copy">
+            <p class="eyebrow">Volunteer Corner</p>
+            <h2 id="volunteer-title">Give your time. Make a difference.</h2>
+            <p>Interested in helping an animal shelter? Tell us how you would like to help and we’ll save your interest for the PetHouse team.</p>
+          </div>
+          <form id="volunteer-form" class="volunteer-form" action="/api/volunteers" method="post">
+            <label for="volunteer-name">Your name
+              <input id="volunteer-name" name="fullName" autocomplete="name" maxlength="100" required>
+            </label>
+            <label for="volunteer-email">Email address
+              <input id="volunteer-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label for="volunteer-phone">Phone (optional)
+              <input id="volunteer-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+            </label>
+            <label for="volunteer-interest">How would you like to help?
+              <select id="volunteer-interest" name="interest" required>
+                <option value="">Choose an area</option>
+                <option value="shelter care">Shelter care</option>
+                <option value="animal socialization">Animal socialization</option>
+                <option value="events and outreach">Events and outreach</option>
+                <option value="transport">Transport</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label class="form-field-full" for="volunteer-availability">Availability (optional)
+              <input id="volunteer-availability" name="availability" maxlength="120" placeholder="For example, weekends">
+            </label>
+            <label class="form-field-full" for="volunteer-message">Anything else you’d like us to know? (optional)
+              <textarea id="volunteer-message" name="message" rows="3" maxlength="1000"></textarea>
+            </label>
+            <button class="button button-primary form-field-full" type="submit">Register my interest <span aria-hidden="true">→</span></button>
+            <p id="volunteer-status" class="form-status form-field-full" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+    </section>
+
+    <section id="emergency" class="page-section" aria-labelledby="emergency-title" hidden>
+      <div class="page-banner banner-emergency">
+        <div class="banner-inner">
+          <p class="eyebrow">Stay calm · Act safely · Call a professional</p>
+          <h1 id="emergency-title">Pet emergency guide</h1>
+          <p>Quick reminders for an urgent situation. These steps do not replace veterinary care.</p>
+        </div>
+      </div>
+      <div class="content-wrap section-space">
+        <div class="emergency-alert"><span aria-hidden="true">!</span><p><strong>If your pet may be in immediate danger, contact an emergency veterinarian now.</strong> Do not delay professional care to follow this guide.</p></div>
+        <div class="emergency-layout">
+          <div class="steps-list">
+            <article class="emergency-step"><span>01</span><div><h2>Keep everyone safe</h2><p>Move away from traffic or other immediate hazards if you can do so safely. An injured or frightened animal may bite; avoid putting your face or hands near its mouth.</p></div></article>
+            <article class="emergency-step"><span>02</span><div><h2>Call a veterinarian</h2><p>Describe what happened, your pet’s size and symptoms, and when it started. Follow the clinic’s instructions while you prepare for transport.</p></div></article>
+            <article class="emergency-step"><span>03</span><div><h2>For bleeding or injury</h2><p>If safe, apply gentle, steady pressure with clean cloth or gauze. Avoid moving a pet with a suspected broken bone or back injury unless necessary for immediate safety.</p></div></article>
+            <article class="emergency-step"><span>04</span><div><h2>For possible poisoning</h2><p>Call a veterinarian or animal poison service immediately. Keep the product packaging. Do not induce vomiting or give food, drink, or medicine unless a professional tells you to.</p></div></article>
+            <article class="emergency-step"><span>05</span><div><h2>During a seizure</h2><p>Clear nearby hazards and time the episode. Do not restrain your pet or put anything in its mouth. Contact a veterinarian promptly, especially for a first or prolonged seizure.</p></div></article>
+          </div>
+          <aside class="vet-card">
+            <p class="eyebrow">Keep this handy</p><h2>Veterinary contacts</h2>
+            <p>Save your regular vet’s number and the nearest 24-hour emergency clinic before you need them.</p>
+            <div class="vet-contact"><span>Emergency vet</span><span class="vet-placeholder-number">+91 00000 00002</span></div>
+            <div class="vet-contact"><span>Animal poison help</span><span class="vet-placeholder-number">+91 00000 00003</span></div>
+            <p class="small-note">Example placeholder contacts — replace with verified local services.</p>
+            <a class="button button-primary button-full" href="#contact">Ask PetHouse <span aria-hidden="true">→</span></a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand brand-footer" href="#home"><span class="brand-mark" aria-hidden="true">♥</span><span>PetHouse<small>Adopt · Care · Love</small></span></a>
+    <p>Every pet deserves a safe place to call home.</p>
+    <a href="#about">About PetHouse</a>
+    <a href="#emergency">Pet emergency guide</a>
+  </footer>
+
+  <dialog id="image-dialog" class="image-dialog" aria-label="Enlarged image">
+    <form method="dialog"><button class="dialog-close" aria-label="Close enlarged image">×</button></form>
+    <img id="dialog-image" alt="">
+    <p id="dialog-caption"></p>
+  </dialog>
+</body>
+</html>

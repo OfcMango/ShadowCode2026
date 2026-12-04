@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetHouse | Adoption Application</title>
+    <script src="adoption.js" defer></script>
+    <style>
+        body {
+    background: transparent;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 20px;
+    overflow-x: hidden;
+}
+
+html {
+    background: #0a0a0a;
+}
+
+.bg-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(15, 13, 10, 0.38);
+    pointer-events: none;
+}
+
+h1 {
+    color: #d35400;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.35);
+    margin-bottom: 25px;
+    font-size: 36px;
+    text-align: left;
+}
+
+.container {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 14px 0;
+    width: 100%;
+    max-width: 600px;
+}
+
+label {
+    width: 200px;
+    text-align: left;
+    font-weight: 600;
+    color: #d35400;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+input,
+textarea,
+select {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 16px;
+    border: 2px solid #d4a373;
+    border-radius: 10px;
+    font-size: 15px;
+    box-sizing: border-box;
+    background: rgba(255, 255, 255, 0.85);
+    transition: all 0.2s;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    outline: none;
+    border-color: #e67e22;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.15);
+}
+
+textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+input[type="checkbox"] {
+    width: auto;
+    height: auto;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.checkbox-row label {
+    width: auto;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+input[type="submit"] {
+    width: auto;
+    padding: 12px 40px;
+    background: #e67e22;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(230, 126, 34, 0.35);
+    transition: all 0.2s;
+}
+
+input[type="submit"]:hover {
+    background: #d35400;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(230, 126, 34, 0.45);
+}
+
+input[type="submit"]:active {
+    transform: translateY(0);
+}
+
+.form-card {
+    position: relative;
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.82);
+    border-radius: 16px;
+    padding: 35px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    max-width: 640px;
+    margin: 0 auto 40px;
+}
+
+.page-back-link {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: fit-content;
+    max-width: 640px;
+    margin: 0 auto 16px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.6);
+}
+
+.page-back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.application-status {
+    min-height: 22px;
+    margin: 14px 0 0;
+    color: #69412f;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.application-status.is-error {
+    color: #a5352b;
+}
+
+.certificate-card {
+    margin-top: 30px;
+    padding: 12px;
+    border: 1px solid #e8c994;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #f8e9c9, #fff8eb 48%, #f4e3bf);
+    box-shadow: 0 18px 45px rgba(90, 62, 33, 0.17);
+}
+
+.certificate-inner {
+    padding: clamp(24px, 5vw, 48px);
+    border: 2px solid #cba96b;
+    border-radius: 14px;
+    background: rgba(255, 253, 247, 0.96);
+    text-align: center;
+}
+
+.certificate-paw {
+    margin: 0 0 8px;
+    color: #d35400;
+    font-size: 32px;
+}
+
+.certificate-kicker {
+    margin: 20px 0 8px;
+    color: #a7420a;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.certificate-inner h2 {
+    margin: 0 0 14px;
+    color: #4a3324;
+    font-size: clamp(25px, 5vw, 38px);
+}
+
+.certificate-copy {
+    margin: 12px 0;
+    color: #66564a;
+    line-height: 1.6;
+}
+
+.certificate-pet {
+    margin: 8px 0 20px;
+    color: #805a31;
+    font-size: clamp(30px, 7vw, 48px);
+    font-weight: 800;
+}
+
+.certificate-applicant {
+    margin: 8px 0 20px;
+    color: #342d29;
+    font-size: clamp(20px, 4vw, 27px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.certificate-number {
+    display: inline-grid;
+    gap: 5px;
+    max-width: 100%;
+    padding: 12px 18px;
+    border: 1px dashed #cba96b;
+    border-radius: 10px;
+    background: #fffaf0;
+}
+
+.certificate-number span {
+    color: #716861;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.certificate-number strong {
+    color: #805a31;
+    overflow-wrap: anywhere;
+}
+
+.certificate-disclaimer {
+    margin: 20px 0 0;
+    color: #716861;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.certificate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.certificate-actions button,
+.certificate-actions a {
+    display: inline-block;
+    padding: 11px 20px;
+    border: 0;
+    border-radius: 9px;
+    background: #e67e22;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.certificate-actions a {
+    background: #72563e;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media print {
+    body {
+        padding: 0;
+        background: #fff;
+    }
+
+    body::before,
+    .bg-video,
+    .page-back-link,
+    .form-card form,
+    .certificate-actions {
+        display: none !important;
+    }
+
+    .form-card {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        box-shadow: none;
+    }
+
+    #application-certificate {
+        margin: 0;
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 640px) {
+    body { padding: 20px 16px; }
+    .form-card { padding: 24px; margin-bottom: 24px; }
+    .row { flex-direction: column; align-items: flex-start; gap: 6px; }
+    label { width: 100%; margin-bottom: 4px; }
+    input, textarea, select { width: 100%; }
+    .checkbox-row { flex-direction: row; align-items: center; gap: 8px; }
+    .checkbox-row label { width: auto; }
+}
+    </style>
+</head>
+
+<body>
+    <video class="bg-video" autoplay muted loop playsinline poster="Home_BG.jpeg" aria-hidden="true" tabindex="-1">
+        <source src="Background.mp4" type="video/mp4">
+    </video>
+
+    <a class="page-back-link" href="index.html#adopt">← Back to available pets</a>
+    <div class="form-card">
+        <form id="adoption-form" action="/api/adoptions" method="post">
+            <h1>Pet Adoption Form</h1>
+
+            <div class="container">
+                <div class="row">
+                    <label for="pet_name">Pet Name:</label>
+                    <input class="form-control" type="text" id="pet_name" name="petName" list="available-pets" required>
+                    <datalist id="available-pets">
+                        <option value="Browny"></option>
+                        <option value="Jas"></option>
+                        <option value="Luna"></option>
+                        <option value="Milo"></option>
+                        <option value="Snowy"></option>
+                        <option value="Sunny"></option>
+                    </datalist>
+                </div>
+                <div class="row">
+                    <label for="pet_type">Pet Type:</label>
+                    <input class="form-control" type="text" id="pet_type" name="pet_type" required>
+                </div>
+                <div class="row">
+                    <label for="pet_breed">Breed:</label>
+                    <input class="form-control" type="text" id="pet_breed" name="pet_breed">
+                </div>
+                <div class="row">
+                    <label for="pet_age">Pet Age:</label>
+                    <input class="form-control" type="number" id="pet_age" name="pet_age" min="0" max="100" step="0.01" required>
+                </div>
+                <div class="row">
+                    <label for="pet_gender">Gender:</label>
+                    <select class="form-control" id="pet_gender" name="pet_gender">
+                        <option value="">Select gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="row">
+                    <label for="adopter_name">Adopter Name:</label>
+                    <input class="form-control" type="text" id="adopter_name" name="fullName" maxlength="100" required>
+                </div>
+                <div class="row">
+                    <label for="adopter_address">Address:</label>
+                    <input class="form-control" type="text" id="adopter_address" name="address" maxlength="300" required>
+                </div>
+                <div class="row">
+                    <label for="adopter_phone">Phone:</label>
+                    <input class="form-control" type="tel" id="adopter_phone" name="phone" maxlength="40" required>
+                </div>
+                <div class="row">
+                    <label for="adopter_email">Email:</label>
+                    <input class="form-control" type="email" id="adopter_email" name="email" maxlength="254" required>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="row">
+                    <label for="house_type">Home Type:</label>
+                    <select class="form-control" id="house_type" name="house_type">
+                        <option value="">Select home type</option>
+                        <option value="house">House</option>
+                        <option value="apartment">Apartment</option>
+                        <option value="condo">Condo</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label for="has_yard">Have a Yard:</label>
+                    <select class="form-control" id="has_yard" name="has_yard">
+                        <option value="">Select</option>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label for="other_pets">Other Pets at Home:</label>
+                    <select class="form-control" id="other_pets" name="other_pets">
+                        <option value="">Select</option>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <label for="children">Children in Home:</label>
+                    <select class="form-control" id="children" name="children">
+                        <option value="">Select</option>
+                        <option value="yes">Yes</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="row">
+                    <label for="adoption_reason">Reason for Adoption:</label>
+                    <textarea class="form-control" id="adoption_reason" name="adoption_reason" rows="3" required></textarea>
+                </div>
+                <div class="row">
+                    <label for="pet_experience">Experience with Pets:</label>
+                    <textarea class="form-control" id="pet_experience" name="pet_experience" rows="3" required></textarea>
+                </div>
+                <div class="row">
+                    <label for="vet_reference">Veterinarian Reference:</label>
+                    <input class="form-control" type="text" id="vet_reference" name="vet_reference">
+                </div>
+                <div class="row checkbox-row">
+                    <input class="form-control" type="checkbox" id="agreement" name="agreement" value="agree" required>
+                    <label for="agreement">I agree to the terms and conditions</label>
+                </div>
+            </div>
+
+            <div class="row submit-row">
+                <input class="form-control" type="submit" value="Submit Adoption Application">
+            </div>
+            <p id="application-status" class="application-status" role="status" aria-live="polite"></p>
+        </form>
+        <section id="application-certificate" class="certificate-card" aria-labelledby="certificate-title" hidden>
+            <div class="certificate-inner">
+                <p class="certificate-paw" aria-hidden="true">🐾</p>
+                <p class="certificate-kicker">PetHouse · Application received</p>
+                <h2 id="certificate-title">A new beginning starts here</h2>
+                <p class="certificate-copy">This confirms an adoption application was submitted for</p>
+                <p class="certificate-pet" id="certificate-pet"></p>
+                <p class="certificate-copy">by</p>
+                <p class="certificate-applicant" id="certificate-applicant"></p>
+                <div class="certificate-number">
+                    <span>Application number</span>
+                    <strong id="certificate-number"></strong>
+                </div>
+                <p class="certificate-disclaimer">This confirms receipt of an application only; it is not an adoption approval.</p>
+                <div class="certificate-actions">
+                    <button id="print-certificate" type="button">Print certificate</button>
+                    <a href="index.html#adopt">Back to pets</a>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
