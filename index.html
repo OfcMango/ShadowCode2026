@@ -23,6 +23,7 @@
     <nav id="primary-navigation" class="primary-navigation" aria-label="Main navigation">
       <a href="#home" data-page-link="home">Home</a>
       <a href="#adopt" data-page-link="adopt">Adopt</a>
+      <a href="#supplies" data-page-link="supplies">Pet Supplies</a>
       <a href="#memory-book" data-page-link="memory-book">Memory Book</a>
       <a href="#donate" data-page-link="donate">Donate</a>
       <a href="#contact" data-page-link="contact">Contact</a>
@@ -169,6 +170,50 @@
           <p id="memory-load-status" class="form-status" role="status" aria-live="polite"></p>
           <div id="memory-grid" class="memory-grid"></div>
           <p id="memory-empty" class="empty-state" hidden>Your memory book is ready for its first story. Add a photo, adoption date, and a moment to get started.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="supplies" class="page-section" aria-labelledby="supplies-title" hidden>
+      <div class="page-banner banner-supplies">
+        <div class="banner-inner">
+          <p class="eyebrow">Good care, easier on your budget</p>
+          <h1 id="supplies-title">Pet food &amp; essentials</h1>
+          <p>Browse everyday food and supplies at sample discounted prices. Add your picks to a basket and request an order.</p>
+        </div>
+      </div>
+      <div class="content-wrap section-space">
+        <div class="section-heading">
+          <div><p class="eyebrow">Spend less on the essentials</p><h2>Budget-friendly picks</h2></div>
+          <p class="section-aside">Catalog items are loaded from our resources file. Ask us to confirm availability before purchase.</p>
+        </div>
+        <div class="shop-filters">
+          <label class="search-label" for="resource-search">Search supplies
+            <input id="resource-search" type="search" placeholder="Try “cat food” or “hay”" autocomplete="off">
+          </label>
+          <label class="filter-label" for="resource-category">Category
+            <select id="resource-category">
+              <option value="all">All supplies</option>
+            </select>
+          </label>
+          <p id="resource-count" class="results-count" aria-live="polite"></p>
+        </div>
+        <p id="resource-status" class="form-status" role="status" aria-live="polite"></p>
+        <div class="shop-layout">
+          <div>
+            <div id="resource-grid" class="resource-grid"></div>
+            <p id="resource-empty" class="empty-state" hidden>No supplies match your search. Try another term or category.</p>
+          </div>
+          <aside class="basket-card" aria-labelledby="basket-title">
+            <p class="eyebrow">Your picks</p>
+            <h2 id="basket-title">Basket <span id="basket-count">(0)</span></h2>
+            <p id="basket-empty" class="basket-empty">Your basket is empty. Add an item to get started.</p>
+            <ul id="basket-items" class="basket-items"></ul>
+            <div class="basket-total"><span>Subtotal</span><strong id="basket-total">₹0</strong></div>
+            <button id="basket-request" class="button button-primary button-full basket-request" type="button" disabled>Request this order <span aria-hidden="true">→</span></button>
+            <button id="basket-clear" class="button button-light button-full" type="button" disabled>Clear basket</button>
+            <p class="small-note">This sends an order inquiry by email; it does not take payment or confirm stock. Prices are illustrative sample prices.</p>
+          </aside>
         </div>
       </div>
     </section>

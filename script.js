@@ -81,6 +81,25 @@ const noPetsMessage = document.querySelector("#no-pets");
 const imageDialog = document.querySelector("#image-dialog");
 const dialogImage = document.querySelector("#dialog-image");
 const dialogCaption = document.querySelector("#dialog-caption");
+const resourceGrid = document.querySelector("#resource-grid");
+const resourceSearch = document.querySelector("#resource-search");
+const resourceCategory = document.querySelector("#resource-category");
+const resourceCount = document.querySelector("#resource-count");
+const resourceStatus = document.querySelector("#resource-status");
+const resourceEmpty = document.querySelector("#resource-empty");
+const basketCount = document.querySelector("#basket-count");
+const basketEmpty = document.querySelector("#basket-empty");
+const basketItems = document.querySelector("#basket-items");
+const basketTotal = document.querySelector("#basket-total");
+const basketRequest = document.querySelector("#basket-request");
+const basketClear = document.querySelector("#basket-clear");
+const currency = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0
+});
+let resources = [];
+const basket = new Map();
 
 function renderPetCards() {
   const search = searchInput.value.trim().toLowerCase();
@@ -109,6 +128,228 @@ function renderPetCards() {
   resultCount.textContent = `${matches.length} ${matches.length === 1 ? "pet" : "pets"} found`;
   noPetsMessage.hidden = matches.length > 0;
 }
+
+function validateResources(items) {
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error("The resource catalog must contain at least one product.");
+  }
+  const ids = new Set();
+  for (const item of items) {
+    const validItem = item && typeof item === "object"
+      && typeof item.id === "string" && item.id.trim()
+      && typeof item.name === "string" && item.name.trim()
+      && typeof item.category === "string" && item.category.trim()
+      && typeof item.description === "string" && item.description.trim()
+      && typeof item.image === "string" && item.image.trim()
+      && typeof item.imageAlt === "string" && item.imageAlt.trim()
+      && Number.isFinite(item.price) && Number.isFinite(item.originalPrice)
+      && item.price > 0 && item.originalPrice > item.price;
+    if (!validItem || ids.has(item.id)) {
+      throw new Error("The resource catalog contains an invalid or duplicate product.");
+    }
+    ids.add(item.id);
+  }
+  return items;
+}
+
+function renderResourceFilters() {
+  const categories = [...new Set(resources.map((item) => item.category))]
+    .sort((left, right) => left.localeCompare(right));
+  categories.forEach((category) => {
+    const option = document.createElement("option");
+    option.value = category;
+    option.textContent = category;
+    resourceCategory.append(option);
+  });
+}
+
+function createResourceCard(item) {
+  const card = document.createElement("article");
+  card.className = "resource-card";
+
+  const imageWrap = document.createElement("div");
+  imageWrap.className = "resource-image-wrap";
+  const image = document.createElement("img");
+  image.src = item.image;
+  image.alt = item.imageAlt;
+  image.loading = "lazy";
+  image.addEventListener("error", () => {
+    const message = document.createElement("span");
+    message.className = "resource-image-error";
+    message.textContent = "Product image could not be loaded.";
+    image.replaceWith(message);
+  }, { once: true });
+  imageWrap.append(image);
+
+  const content = document.createElement("div");
+  content.className = "resource-card-copy";
+  const category = document.createElement("span");
+  category.className = "resource-category-tag";
+  category.textContent = item.category;
+  const title = document.createElement("h3");
+  title.textContent = item.name;
+  const description = document.createElement("p");
+  description.textContent = item.description;
+
+  const priceRow = document.createElement("div");
+  priceRow.className = "resource-price-row";
+  const prices = document.createElement("div");
+  prices.className = "resource-prices";
+  const originalPrice = document.createElement("s");
+  originalPrice.textContent = currency.format(item.originalPrice);
+  const salePrice = document.createElement("strong");
+  salePrice.textContent = currency.format(item.price);
+  prices.append(originalPrice, salePrice);
+  const discount = document.createElement("span");
+  discount.className = "resource-discount";
+  discount.textContent = `${Math.round((1 - item.price / item.originalPrice) * 100)}% off`;
+  priceRow.append(prices, discount);
+
+  const addButton = document.createElement("button");
+  addButton.className = "button button-primary button-full";
+  addButton.type = "button";
+  addButton.dataset.resourceAction = "add";
+  addButton.dataset.resourceId = item.id;
+  addButton.textContent = "Add to basket";
+  addButton.setAttribute("aria-label", `Add ${item.name} to basket`);
+
+  content.append(category, title, description, priceRow, addButton);
+  card.append(imageWrap, content);
+  return card;
+}
+
+function renderResources() {
+  const search = resourceSearch.value.trim().toLowerCase();
+  const selectedCategory = resourceCategory.value;
+  const matches = resources.filter((item) => {
+    const searchableText = `${item.name} ${item.category} ${item.description}`.toLowerCase();
+    return searchableText.includes(search)
+      && (selectedCategory === "all" || item.category === selectedCategory);
+  });
+  resourceGrid.replaceChildren(...matches.map(createResourceCard));
+  resourceCount.textContent = `${matches.length} ${matches.length === 1 ? "item" : "items"} found`;
+  resourceEmpty.hidden = matches.length > 0;
+}
+
+function renderBasket() {
+  const count = [...basket.values()].reduce((sum, quantity) => sum + quantity, 0);
+  const total = [...basket.entries()].reduce((sum, [id, quantity]) => {
+    const item = resources.find((resource) => resource.id === id);
+    return sum + item.price * quantity;
+  }, 0);
+  basketCount.textContent = `(${count})`;
+  basketTotal.textContent = currency.format(total);
+  basketEmpty.hidden = count > 0;
+  basketItems.hidden = count === 0;
+  basketClear.disabled = count === 0;
+  basketRequest.disabled = count === 0;
+
+  const rows = [...basket.entries()].map(([id, quantity]) => {
+    const item = resources.find((resource) => resource.id === id);
+    const row = document.createElement("li");
+    row.className = "basket-item";
+    const name = document.createElement("span");
+    name.className = "basket-item-name";
+    name.textContent = item.name;
+    const controls = document.createElement("div");
+    controls.className = "basket-item-controls";
+    const decrease = document.createElement("button");
+    decrease.type = "button";
+    decrease.textContent = "−";
+    decrease.dataset.basketAction = "decrease";
+    decrease.dataset.resourceId = id;
+    decrease.setAttribute("aria-label", `Remove one ${item.name} from basket`);
+    const quantityText = document.createElement("span");
+    quantityText.textContent = String(quantity);
+    const increase = document.createElement("button");
+    increase.type = "button";
+    increase.textContent = "+";
+    increase.dataset.basketAction = "increase";
+    increase.dataset.resourceId = id;
+    increase.setAttribute("aria-label", `Add one ${item.name} to basket`);
+    controls.append(decrease, quantityText, increase);
+    const lineTotal = document.createElement("strong");
+    lineTotal.textContent = currency.format(item.price * quantity);
+    row.append(name, controls, lineTotal);
+    return row;
+  });
+  basketItems.replaceChildren(...rows);
+}
+
+async function loadResources() {
+  resourceStatus.textContent = "Loading the resource catalog…";
+  resourceStatus.className = "form-status";
+  try {
+    const response = await fetch(new URL("resources.json", window.location.href));
+    if (!response.ok) {
+      throw new Error(`The resource catalog could not be loaded (HTTP ${response.status}).`);
+    }
+    resources = validateResources(await response.json());
+    renderResourceFilters();
+    renderResources();
+    renderBasket();
+    resourceStatus.textContent = `${resources.length} products loaded.`;
+    resourceStatus.classList.add("is-success");
+  } catch (error) {
+    resourceStatus.textContent = window.location.protocol === "file:"
+      ? "The catalog needs an HTTP server. Run python server.py, then open http://127.0.0.1:8000/."
+      : error.message || "The resource catalog could not be loaded.";
+    resourceStatus.classList.add("is-error");
+  }
+}
+
+resourceSearch.addEventListener("input", renderResources);
+resourceCategory.addEventListener("change", renderResources);
+resourceGrid.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-resource-action='add']");
+  if (!button) {
+    return;
+  }
+  const item = resources.find((resource) => resource.id === button.dataset.resourceId);
+  if (!item) {
+    throw new Error("The selected product is no longer available.");
+  }
+  basket.set(item.id, (basket.get(item.id) || 0) + 1);
+  renderBasket();
+});
+basketItems.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-basket-action]");
+  if (!button) {
+    return;
+  }
+  const id = button.dataset.resourceId;
+  const quantity = basket.get(id);
+  if (!quantity) {
+    return;
+  }
+  if (button.dataset.basketAction === "increase") {
+    basket.set(id, quantity + 1);
+  } else if (quantity === 1) {
+    basket.delete(id);
+  } else {
+    basket.set(id, quantity - 1);
+  }
+  renderBasket();
+});
+basketClear.addEventListener("click", () => {
+  basket.clear();
+  renderBasket();
+});
+basketRequest.addEventListener("click", () => {
+  if (basket.size === 0) {
+    return;
+  }
+  const orderLines = [...basket.entries()].map(([id, quantity]) => {
+    const item = resources.find((resource) => resource.id === id);
+    return `${item.name} x ${quantity} — ${currency.format(item.price * quantity)}`;
+  });
+  const total = [...basket.entries()].reduce((sum, [id, quantity]) => {
+    const item = resources.find((resource) => resource.id === id);
+    return sum + item.price * quantity;
+  }, 0);
+  const body = `Hello PetHouse,\n\nI would like to ask about these items:\n${orderLines.join("\n")}\n\nSample subtotal: ${currency.format(total)}\nPlease confirm stock and final pricing.`;
+  window.location.href = `mailto:petsadaptation101@gmail.com?subject=${encodeURIComponent("PetHouse supplies order inquiry")}&body=${encodeURIComponent(body)}`;
+});
 
 function getPetById(id) {
   return pets.find((pet) => pet.id === id);
@@ -155,7 +396,7 @@ function renderPetDetail(pet) {
 
 function renderRoute() {
   const hashPage = window.location.hash.slice(1).toLowerCase();
-  const knownPages = ["home", "about", "adopt", "memory-book", "donate", "contact", "emergency"];
+  const knownPages = ["home", "about", "adopt", "supplies", "memory-book", "donate", "contact", "emergency"];
   const page = knownPages.includes(hashPage) ? hashPage : "";
   if (page && new URLSearchParams(window.location.search).has("pet")) {
     const cleanUrl = new URL(window.location.href);
@@ -183,6 +424,7 @@ function renderRoute() {
   } else {
     const titles = {
       home: "Adopt, Care, Love",
+      supplies: "Pet Food & Essentials",
       "memory-book": "Pet Memory Book",
       emergency: "Emergency Guide"
     };
@@ -528,6 +770,7 @@ memoryForm.addEventListener("submit", async (event) => {
 });
 
 renderPetCards();
+loadResources();
 renderRoute();
 window.addEventListener("hashchange", renderRoute);
 window.addEventListener("popstate", renderRoute);
