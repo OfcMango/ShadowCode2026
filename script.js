@@ -279,13 +279,20 @@ document.querySelector("#volunteer-form").addEventListener("submit", (event) => 
 });
 
 const memoryForm = document.querySelector("#memory-form");
-const isLocalPetHouseHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-const memoryApiUrl = isLocalPetHouseHost
-  ? new URL("/api/memories", window.location.port === "8000"
-    ? window.location.origin
-    : "http://127.0.0.1:8000").href
+const isPetHousePythonServer = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+  && window.location.port === "8000";
+const memoryApiUrl = isPetHousePythonServer
+  ? new URL("/api/memories", window.location.origin).href
   : null;
 const memoryStorageKey = "pethouse.memoryBook.v1";
+const sampleMemory = {
+  id: "sample-luna-first-sunny-afternoon",
+  petName: "Luna",
+  adoptionDate: "2025-06-14",
+  title: "Sample: Our first sunny afternoon",
+  moment: "Example memory: Luna explored her new home, then curled up in a warm patch of sunlight for a nap. A little reminder that she already feels safe here.",
+  photo: "images/Luna_cat.1.jpeg"
+};
 if (memoryApiUrl) {
   memoryForm.action = memoryApiUrl;
 }
@@ -316,10 +323,7 @@ async function readMemoryApiResponse(response, fallbackMessage) {
 
 function readLocalMemories() {
   const savedMemories = localStorage.getItem(memoryStorageKey);
-  if (savedMemories === null) {
-    return [];
-  }
-  const memories = JSON.parse(savedMemories);
+  const memories = savedMemories === null ? [] : JSON.parse(savedMemories);
   if (!Array.isArray(memories) || memories.some((memory) =>
     !memory || typeof memory !== "object"
     || typeof memory.id !== "string"
@@ -330,6 +334,10 @@ function readLocalMemories() {
     || typeof memory.photo !== "string"
   )) {
     throw new Error("The locally saved Memory Book contains invalid data.");
+  }
+  if (!memories.some((memory) => memory.id === sampleMemory.id)) {
+    memories.push(sampleMemory);
+    localStorage.setItem(memoryStorageKey, JSON.stringify(memories));
   }
   return memories;
 }
